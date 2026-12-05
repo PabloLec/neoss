@@ -2,24 +2,39 @@ name: Node.js Build
 
 on:
   push:
+    branches: [ main ]
   pull_request:
 
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        node-version: [ '22', '24', '26' ]
 
     steps:
     - name: Checkout code
-      uses: actions/checkout@v7
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        persist-credentials: false
 
     - name: Set up Node.js
-      uses: actions/setup-node@v6
+      uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
       with:
-        node-version: 'node'
+        node-version: ${{ matrix.node-version }}
+        package-manager-cache: false
 
     - name: Install dependencies
-      run: npm install
+      run: npm ci --ignore-scripts
 
     - name: Build
       run: npm run build
@@ -27,7 +42,11 @@ jobs:
   automerge-dependabot:
     runs-on: ubuntu-latest
     needs: [build]
-    if: github.actor == 'dependabot[bot]' && github.event.pull_request.user.login == 'dependabot[bot]'
+    permissions: {}
+    if: >-
+      github.event_name == 'pull_request' &&
+      github.event.pull_request.user.login == 'dependabot[bot]' &&
+      github.event.pull_request.head.repo.full_name == github.repository
 
     steps:
     - name: Enable auto-merge for Dependabot PRs
@@ -35,4 +54,3 @@ jobs:
       env:
         PR_URL: ${{ github.event.pull_request.html_url }}
         GH_TOKEN: ${{ secrets.DEPENDABOT_TOKEN }}
-        GITHUB_TOKEN: ${{ secrets.DEPENDABOT_TOKEN }}

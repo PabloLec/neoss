@@ -8,9 +8,13 @@ updates:
       - "PabloLec"
     commit-message:
       prefix: "npm"
+    cooldown:
+      default-days: 7
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
       interval: "daily"
     assignees:
       - "PabloLec"
+    cooldown:
+      default-days: 7
