@@ -2,7 +2,8 @@
   "compilerOptions": {
     "outDir": "build",
     "rootDir": "src",
-    "target": "es6",
+    "target": "es2022",
+    "types": ["node"],
     "module": "commonjs",
     "allowJs": true,
     "declaration": true,
