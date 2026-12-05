@@ -5,7 +5,7 @@ import Table from "../ui/table";
 import { setDefaultScreen } from "./popups";
 
 let mainScreen: Screen;
-let table: Table;
+let table: ReturnType<typeof Table>;
 
 /**
  * Create main application blessed screen and table objects.
